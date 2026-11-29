@@ -128,23 +128,21 @@ if total == 0:
 
         SENDER_EMAIL = os.getenv("GMAIL_EMAIL")
         APP_PASSWORD = os.getenv("GMAIL_PW")
-        RECIPIENT_EMAIL = input("what email address should I send the ledger to? ")
-        
-        additional_email_flag = True
-        while additional_email_flag:
-            additional_email_question = input("do you want to add another email? (Y/n) ")
-            if additional_email_question == "Y":
-                additional_email = input("enter the next email address: ")
-                RECIPIENT_EMAIL += ","
-                RECIPIENT_EMAIL += additional_email
-            if additional_email_question == "n":
-                additional_email_flag = False
 
         msg = EmailMessage()
+        
+        # Read email list from text file
+        with open("email_list.txt", "r") as file:
+            recipients = [line.strip() for line in file if line.strip()]
+
+        # Add recipients to email
+        msg["To"] = ", ".join(recipients)
+
+        # Send email   
+
         msg["Subject"] = "Poker Ledger " +  date.today().isoformat()
         msg["From"] = SENDER_EMAIL
-        msg["To"] = RECIPIENT_EMAIL
-        msg.set_content("Poker ledger generated on " + date.today().isoformat() + "\n\n" + sorted_payouts_onestring)
+        msg.set_content("Poker ledger generated on " + date.today().isoformat() + "\n\n" + sorted_payouts_onestring + "\n\n" + "if you want to be removed from the email list, contact Nick Tufillaro (nicktufillaro@gmail.com)")
 
         try:
             with smtplib.SMTP("smtp.gmail.com", 587) as smtp:
