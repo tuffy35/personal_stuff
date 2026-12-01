@@ -29,12 +29,14 @@ text = open("NameList.txt","r")
 data = text.readlines()
 
 # reformatting data by stripping of new line characters and spaces, separating names and numbers, and converting amounts to floats
+namelist =  []
 
 for k in range(len(data)):
     data[k] = data[k].strip()
     data[k] = data[k].split(", ")
     # multiplying the amount by 1000 and then converting to int to prevent float error
     data[k][1] = int(float(data[k][1])*1000)
+    namelist.append(data[k][0])
 
 # check if the numbers add up to 0 before running the entire program
 
@@ -124,7 +126,7 @@ f1.writelines(sorted_payouts)
 
 email_request_flag = input("Do you want the ledger sent via email? (Y/n) ")
 
-if email_request_flag == "Y":
+if email_request_flag in ("Y","y"):
 
     load_dotenv()
 
@@ -134,17 +136,33 @@ if email_request_flag == "Y":
     msg = EmailMessage()
     
     # Read email list from text file
-    with open("email_list.txt", "r") as file:
-        recipients = [line.strip() for line in file if line.strip()]
+    text = open("email_list.txt","r")
+    personal_info = text.readlines()
+    emails = []
+    personal_info_dict = {name: None for name in namelist}
+    for line in personal_info:
+        line = line.strip()
+        line = line.split(", ")
+        if line[0] in namelist:
+            name = line[0]
+            email = line[1]
+            emails.append(email)
+            personal_info_dict[name] = (email,line[2])
+
+    venmos_string = ""
+    for player, info in personal_info_dict.items():
+        venmo = info[1]
+        venmos_string += f"{player}: {venmo}\n"
+
 
     # Add recipients to email
-    msg["To"] = ", ".join(recipients)
+    msg["To"] = ", ".join(emails)
 
     # Send email   
 
     msg["Subject"] = "Poker Ledger " +  date.today().isoformat()
     msg["From"] = SENDER_EMAIL
-    msg.set_content("Poker ledger generated on " + date.today().isoformat() + "\n\n" + sorted_payouts_onestring + "\n\n" + "if you want to be removed from the email list, contact Nick Tufillaro (nicktufillaro@gmail.com)")
+    msg.set_content(f"Poker ledger generated on {date.today().isoformat()} \n\n {sorted_payouts_onestring} \n\n  venmos:\n {venmos_string}")
 
     try:
         with smtplib.SMTP("smtp.gmail.com", 587) as smtp:
