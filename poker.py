@@ -162,7 +162,7 @@ if email_request_flag in ("Y","y"):
 
     msg["Subject"] = "Poker Ledger " +  date.today().isoformat()
     msg["From"] = SENDER_EMAIL
-    msg.set_content(f"Poker ledger generated on {date.today().isoformat()} \n\n {sorted_payouts_onestring} \n\n  venmos:\n {venmos_string}")
+    msg.set_content(f"Poker ledger generated on {date.today().isoformat()} \n\n{sorted_payouts_onestring} \n\nvenmos:\n{venmos_string}")
 
     try:
         with smtplib.SMTP("smtp.gmail.com", 587) as smtp:
